@@ -44,9 +44,14 @@ func selectTrigger(c *ui.Context, button ui.Element, label string, icon *ui.SVG)
 }
 
 func headerIconButton(c *ui.Context, key headerMenuKey, icon *ui.SVG, label string) ui.Element {
+	return headerIcon(c, ui.ButtonBase(c.Key(key)), icon, label)
+}
+
+// headerIcon gives a button of the header, or a menu's trigger, its look:
+// an icon alone, in the accent while hovered.
+func headerIcon(c *ui.Context, button ui.Element, icon *ui.SVG, label string) ui.Element {
 	t := c.Theme()
-	button := ui.ButtonBase(c.Key(key)).Size(28, 28).Shrink(0).Center().Radius(8).
-		Cursor(ui.CursorPointer).Label(label).Description(label)
+	button.Size(28, 28).Shrink(0).Center().Radius(8).Cursor(ui.CursorPointer).Label(label).Description(label)
 	if button.Hovered() || button.FocusVisible() {
 		button.Background(t.Surface).TextColor(t.Accent)
 	} else {
@@ -64,9 +69,9 @@ func (a *app) groupNavigation(c *ui.Context, width float32) {
 		// Small displays use one scope picker; its label always names the
 		// current group. Larger displays reserve space for both controls.
 		if width < compactWidth {
-			button := ui.ButtonBase(c.Key(headerMenuKey{a.searchSession, "scope"}))
-			selectTrigger(c, button, a.currentGroup().label(locale), iconChevron).Grow(1)
-			a.groupMenu(button, locale)
+			m := ui.MenuBase(c.Key(headerMenuKey{a.searchSession, "scope"}), &a.groupMenuOpen)
+			selectTrigger(c, m.Trigger, a.currentGroup().label(locale), iconChevron).Grow(1)
+			a.groupMenu(c, m)
 		} else {
 			// Chips fit their names, within bounds, so longer names stay readable.
 			const minChip, maxChip = float32(56), float32(160)
@@ -129,7 +134,9 @@ func (a *app) groupNavigation(c *ui.Context, width float32) {
 				}
 			}).Row().Width(trackWidth).Shrink(0).Height(28).Gap(2).Radius(14).Background(t.SurfaceHover).
 				Clip().Label(tx.Groups()).Draw(drawFilterFlow(t, a.filterFlow, c.Preferences().ReduceMotion))
-			a.groupMenu(headerIconButton(c, headerMenuKey{a.searchSession, "more-groups"}, iconMore, tx.MoreGroups()), locale)
+			m := ui.MenuBase(c.Key(headerMenuKey{a.searchSession, "more-groups"}), &a.groupMenuOpen)
+			headerIcon(c, m.Trigger, iconMore, tx.MoreGroups())
+			a.groupMenu(c, m)
 		}
 		headerIconButton(c, headerMenuKey{a.searchSession, "new-group"}, iconPlus, tx.NewGroup()).
 			OnClick(func() { a.editGroup("create", Group{}, 0, locale) })
@@ -139,28 +146,62 @@ func (a *app) groupNavigation(c *ui.Context, width float32) {
 	})
 }
 
-func (a *app) groupMenu(button ui.Element, locale string) {
-	tx := locales.In(locale)
-	button.PopoverMenuButton(func(m *ui.Menu) {
-		if m.Item(tx.All()).Radio(a.groupID == 0).Chosen() {
-			a.selectGroup(0)
-		}
-		for _, group := range a.groups {
-			if m.Item(group.label(locale)).Radio(a.groupID == group.ID).Chosen() {
-				a.selectGroup(group.ID)
+// groupMenu lists the groups to choose from, and what can be done with
+// them and with the history, in the look of the panel's other menus.
+func (a *app) groupMenu(c *ui.Context, m ui.MenuParts) {
+	t, tx := c.Theme(), locales.In(c.Locale())
+	locale := c.Locale()
+	m.Popup(func(panel ui.Element) {
+		popupSurface(c, panel).Width(trayMenuWidth).Padding(6).Margin(6, 0, 0, 0)
+		since := dropdownEntrance(c, panel)
+		n := 0
+		choice := func(id int64, icon *ui.SVG, label string) {
+			chosen := a.groupID == id
+			ink, detail := t.TextMuted, ""
+			if chosen {
+				ink, detail = t.Accent, "✓"
+			}
+			item := m.RadioItem(chosen)
+			if chosen {
+				item.TextColor(t.Accent)
+			}
+			menuActionRow(c, item, icon, label, detail, ink)
+			dropdownItemEntrance(c, item, since, n)
+			n++
+			if item.Clicked() {
+				a.selectGroup(id)
 			}
 		}
-		m.Separator()
-		if m.Item(tx.NewGroup()).Chosen() {
+		choice(0, filterAllIcon, tx.All())
+		for _, group := range a.groups {
+			icon := iconFolder
+			if group.ID == defaultGroupID {
+				icon = iconPin
+			}
+			choice(group.ID, icon, group.label(locale))
+		}
+		trayDivider(c)
+		action := func(icon *ui.SVG, label string, ink ui.Color, disabled bool) ui.Element {
+			item := m.Item().Disabled(disabled)
+			menuActionRow(c, item, icon, label, "", ink)
+			dropdownItemEntrance(c, item, since, n)
+			n++
+			return item
+		}
+		if action(iconPlus, tx.NewGroup(), t.TextMuted, false).Clicked() {
 			a.editGroup("create", Group{}, 0, locale)
 		}
-		if m.Item(tx.RenameGroup()).Disabled(a.groupID == 0).Chosen() {
+		if action(iconRename, tx.RenameGroup(), t.TextMuted, a.groupID == 0).Clicked() {
 			a.editGroup("rename", a.currentGroup(), 0, locale)
 		}
-		if m.Item(tx.DeleteGroup()).Disabled(a.groupID <= defaultGroupID).Chosen() {
+		if action(iconFolderRemove, tx.DeleteGroup(), t.TextMuted, a.groupID <= defaultGroupID).Clicked() {
 			a.editGroup("delete", a.currentGroup(), 0, locale)
 		}
-	}, ui.PopoverMenuButtonOptions{Open: &a.groupMenuOpen})
+		trayDivider(c)
+		if action(trayTrash, tx.ClearHistory(), t.Danger, false).TextColor(t.Danger).Clicked() {
+			a.askClearHistory()
+		}
+	})
 }
 
 func (a *app) selectGroup(id int64) {

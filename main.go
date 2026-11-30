@@ -72,6 +72,8 @@ type app struct {
 	picked        []int64 // clips picked to paste together, in the order picked
 	deleteIDs     []int64 // the picked clips the delete dialog asks about
 	deleteOpen    bool    // the dialog asks whether to delete them
+	clearOpen     bool    // the dialog asks whether to clear the history
+	clearError    string  // why clearing it failed, as a message key
 	pickRange     *pickRange
 	scrollTo      bool    // the chosen card scrolls into view in the next frame
 	input         ui.Handle
@@ -398,6 +400,7 @@ func (a *app) ready() {
 	a.thumbSlots = make(chan struct{}, 2)
 	a.settings = loadSettings()
 	a.configureLanguage()
+	a.configureTheme()
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
 		a.quitting = true
 		a.cancelPanelRelease()
@@ -471,6 +474,7 @@ func (a *app) panelHidden(panel *mygo.Window) {
 	a.settingsOpen = false
 	a.dismissGroupUI()
 	a.deleteOpen, a.deleteIDs = false, nil
+	a.clearOpen, a.clearError = false, ""
 	a.cardMenuID = 0
 	a.searchSession++
 	a.recordError = ""

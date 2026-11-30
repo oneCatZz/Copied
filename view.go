@@ -65,7 +65,7 @@ func (a *app) key(mods ui.Modifiers, key ui.Key) bool {
 	case a.isSourceShortcut(mods, key):
 		a.openSourcePicker("")
 	case key == ui.KeyTab && (mods == 0 || mods == ui.Shift):
-		if a.settingsOpen || a.groupDialogOpen || a.deleteOpen || a.typeMenuOpen || a.groupMenuOpen || a.sourceMenuOpen || a.cardMenuID != 0 {
+		if a.settingsOpen || a.groupDialogOpen || a.deleteOpen || a.clearOpen || a.typeMenuOpen || a.groupMenuOpen || a.sourceMenuOpen || a.cardMenuID != 0 {
 			return false
 		}
 		a.cycleGroup(mods == ui.Shift)
@@ -176,7 +176,7 @@ func (a *app) view(c *ui.Context) {
 	}
 
 	// The keys the search field leaves, wherever the focus is.
-	dialogs := a.settingsOpen || a.groupDialogOpen || a.typeMenuOpen || a.groupMenuOpen || a.sourceMenuOpen || a.deleteOpen
+	dialogs := a.settingsOpen || a.groupDialogOpen || a.typeMenuOpen || a.groupMenuOpen || a.sourceMenuOpen || a.deleteOpen || a.clearOpen
 	if a.editing() && !dialogs {
 		// The editor in the preview has the keys, but for leaving it, which
 		// saves what was typed.
@@ -229,6 +229,7 @@ func (a *app) view(c *ui.Context) {
 		a.settingsDialog(c)
 		a.groupDialog(c)
 		a.deleteDialog(c)
+		a.clearDialog(c)
 		a.imageViewer(c)
 	})
 	a.scrollTo = false
@@ -690,7 +691,8 @@ func (a *app) footer(c *ui.Context) {
 	})
 }
 
-// settingsDialog edits the panel, stack and app-selection shortcuts and language.
+// settingsDialog edits the panel, stack and app-selection shortcuts, the
+// theme and the language.
 func (a *app) settingsDialog(c *ui.Context) {
 	t := c.Theme()
 	tx := locales.In(c.Locale())
@@ -738,6 +740,7 @@ func (a *app) settingsDialog(c *ui.Context) {
 			if a.recordError != "" {
 				ui.Text(c, locales.Catalog.Format(c.Locale(), a.recordError, nil)).FontSize(12).TextColor(t.Danger)
 			}
+			a.themeOptions(c)
 			a.languageOptions(c)
 
 			ui.Box(c).Height(1).Shrink(0).Background(t.Border.Alpha(0.7))

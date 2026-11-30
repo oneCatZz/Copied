@@ -34,28 +34,39 @@ func (a *app) changeLanguage(tag string) {
 }
 
 func (a *app) languageOptions(c *ui.Context) {
-	t, tx := c.Theme(), locales.In(c.Locale())
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, tx.Language()).FontSize(13).FontWeight(550).Grow(1)
-		ui.RadioGroup(c.Key("language"), func() {
-			for _, option := range []struct{ tag, label string }{
-				{"", tx.FollowSystem()}, {languageChinese, "简体中文"}, {languageEnglish, "English"},
-			} {
-				tag := option.tag
-				button := ui.RadioBase(c.Key(tag), &a.settings.Language, tag).Height(34).PaddingX(10).
-					Center().Radius(6).Cursor(ui.CursorPointer).Label(option.label).
-					OnChange(func() { a.changeLanguage(tag) })
+	tx := locales.In(c.Locale())
+	settingChoices(c, "language", tx.Language(), &a.settings.Language, []settingChoice{
+		{"", tx.FollowSystem()}, {languageChinese, "简体中文"}, {languageEnglish, "English"},
+	}, a.changeLanguage)
+}
+
+// settingChoice is one of the values a setting can take, as the settings
+// dialog names it.
+type settingChoice struct{ value, label string }
+
+// settingChoices is a row of the settings dialog: the setting's name, then
+// a button for each of its values, the one chosen in the accent.
+func settingChoices(c *ui.Context, key, title string, value *string, choices []settingChoice, change func(string)) {
+	t := c.Theme()
+	ui.Row(c.Key(key)).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Text(c, title).FontSize(13).FontWeight(550).Grow(1)
+		ui.RadioGroup(c.Key("choices"), func() {
+			for _, choice := range choices {
+				v := choice.value
+				button := ui.RadioBase(c.Key(v), value, v).Height(34).PaddingX(10).
+					Center().Radius(6).Cursor(ui.CursorPointer).Label(choice.label).
+					OnChange(func() { change(v) })
 				fill, ink, border := t.Surface, t.Text, t.Border
-				if a.settings.Language == tag {
+				if *value == v {
 					fill, ink, border = t.Accent.Alpha(0.12), t.Accent, t.Accent
 				} else if button.Hovered() {
 					fill = t.SurfaceHover
 				}
 				button.Background(fill).Border(1, border).TextColor(ink).Children(func() {
-					ui.Text(c, option.label).FontSize(12).SingleLine()
+					ui.Text(c, choice.label).FontSize(12).SingleLine()
 				})
 			}
-		}).Row().Gap(4).Label(tx.Language())
+		}).Row().Gap(4).Label(title)
 	})
 }
 

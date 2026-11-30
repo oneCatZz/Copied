@@ -24,6 +24,9 @@ type Settings struct {
 	SourceShortcut string `json:"sourceShortcut,omitempty"`
 	// Empty follows the system; otherwise "en" or "zh-Hans".
 	Language string `json:"language,omitempty"`
+	// Theme is the panel's appearance: empty follows the system;
+	// otherwise "light" or "dark".
+	Theme string `json:"theme,omitempty"`
 }
 
 func settingsPath() (string, error) {

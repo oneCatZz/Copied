@@ -1383,3 +1383,83 @@ func EmptyDeletes() string { return In(i18n.Locale()).EmptyDeletes() }
 func (msgs Messages) EmptyDeletes() string {
 	return Catalog.Format(msgs.locale, "emptyDeletes", nil)
 }
+
+// Theme says "Theme"
+// in the language the app shows.
+func Theme() string { return In(i18n.Locale()).Theme() }
+
+// Theme says "Theme"
+// in the language of msgs.
+func (msgs Messages) Theme() string {
+	return Catalog.Format(msgs.locale, "theme", nil)
+}
+
+// LightTheme says "Light"
+// in the language the app shows.
+func LightTheme() string { return In(i18n.Locale()).LightTheme() }
+
+// LightTheme says "Light"
+// in the language of msgs.
+func (msgs Messages) LightTheme() string {
+	return Catalog.Format(msgs.locale, "lightTheme", nil)
+}
+
+// DarkTheme says "Dark"
+// in the language the app shows.
+func DarkTheme() string { return In(i18n.Locale()).DarkTheme() }
+
+// DarkTheme says "Dark"
+// in the language of msgs.
+func (msgs Messages) DarkTheme() string {
+	return Catalog.Format(msgs.locale, "darkTheme", nil)
+}
+
+// OpenFile says "{modifier}+click to open with the default app"
+// in the language the app shows.
+func OpenFile(modifier string) string { return In(i18n.Locale()).OpenFile(modifier) }
+
+// OpenFile says "{modifier}+click to open with the default app"
+// in the language of msgs.
+func (msgs Messages) OpenFile(modifier string) string {
+	return Catalog.Format(msgs.locale, "openFile", map[string]any{"modifier": modifier})
+}
+
+// OpenFileFailed says "Could not open {name}."
+// in the language the app shows.
+func OpenFileFailed(name string) string { return In(i18n.Locale()).OpenFileFailed(name) }
+
+// OpenFileFailed says "Could not open {name}."
+// in the language of msgs.
+func (msgs Messages) OpenFileFailed(name string) string {
+	return Catalog.Format(msgs.locale, "openFileFailed", map[string]any{"name": name})
+}
+
+// ClearHistoryTitle says "Clear history?"
+// in the language the app shows.
+func ClearHistoryTitle() string { return In(i18n.Locale()).ClearHistoryTitle() }
+
+// ClearHistoryTitle says "Clear history?"
+// in the language of msgs.
+func (msgs Messages) ClearHistoryTitle() string {
+	return Catalog.Format(msgs.locale, "clearHistoryTitle", nil)
+}
+
+// ClearHistoryHint says "Items in groups are kept. Everything else is removed from history, and this cannot be undone."
+// in the language the app shows.
+func ClearHistoryHint() string { return In(i18n.Locale()).ClearHistoryHint() }
+
+// ClearHistoryHint says "Items in groups are kept. Everything else is removed from history, and this cannot be undone."
+// in the language of msgs.
+func (msgs Messages) ClearHistoryHint() string {
+	return Catalog.Format(msgs.locale, "clearHistoryHint", nil)
+}
+
+// Clear says "Clear"
+// in the language the app shows.
+func Clear() string { return In(i18n.Locale()).Clear() }
+
+// Clear says "Clear"
+// in the language of msgs.
+func (msgs Messages) Clear() string {
+	return Catalog.Format(msgs.locale, "clear", nil)
+}
