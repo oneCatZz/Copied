@@ -134,5 +134,13 @@
   "deleteClipsHint": "They will be removed from history and from every group. This cannot be undone.",
   "editFailed": "Could not save the changes.",
   "autoSave": "Changes save automatically",
-  "emptyDeletes": "Leaving it empty deletes this item"
+  "emptyDeletes": "Leaving it empty deletes this item",
+  "theme": "Theme",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "openFile": "{modifier}+click to open with the default app",
+  "openFileFailed": "Could not open {name}.",
+  "clearHistoryTitle": "Clear history?",
+  "clearHistoryHint": "Items in groups are kept. Everything else is removed from history, and this cannot be undone.",
+  "clear": "Clear"
 }

@@ -94,37 +94,44 @@ type linkPress struct {
 }
 
 // previewWebLink handles only the modified primary click. Ordinary presses
-// still go to the paragraph's text selection. HandleInput takes the
-// modified press before selection can redirect its release to the paragraph.
+// still go to the paragraph's text selection.
 func (p *clipPreview) previewWebLink(c *ui.Context, el ui.Element, label, target string) ui.Element {
 	tip := locales.In(c.Locale()).OpenBrowserLink(cmdCap())
 	services := c.Services()
 	return el.Label(label).TextColor(c.Theme().Accent).Underline().Cursor(ui.CursorPointer).Tooltip(tip).
-		HandleInput(func(ev ui.InputEvent) bool {
-			press := &p.linkPress
-			switch ev.Kind {
-			case ui.InputPointerDown:
-				if ev.Button != 0 || ev.Mods != ui.Cmd || ev.Clicks != 1 {
-					return false
-				}
-				*press = linkPress{active: true, x: ev.X, y: ev.Y}
-				return true
-			case ui.InputPointerMove, ui.InputPointerUp:
-				if !press.active || ev.Button != 0 {
-					return false
-				}
-				dx, dy := ev.X-press.x, ev.Y-press.y
-				if ev.Canceled || dx*dx+dy*dy > 16 {
-					press.active = false
-				}
-				if ev.Kind == ui.InputPointerUp && press.active {
-					press.active = false
-					services.OpenURL(target)
-				}
-				return true
+		HandleInput(p.cmdClick(func() { services.OpenURL(target) }))
+}
+
+// cmdClick handles a primary click with Cmd, or Ctrl, held, which open
+// does, and nothing else: ordinary presses still go to the text's
+// selection. HandleInput takes the modified press before selection can
+// redirect its release to the paragraph.
+func (p *clipPreview) cmdClick(open func()) func(ui.InputEvent) bool {
+	return func(ev ui.InputEvent) bool {
+		press := &p.linkPress
+		switch ev.Kind {
+		case ui.InputPointerDown:
+			if ev.Button != 0 || ev.Mods != ui.Cmd || ev.Clicks != 1 {
+				return false
 			}
-			return false
-		})
+			*press = linkPress{active: true, x: ev.X, y: ev.Y}
+			return true
+		case ui.InputPointerMove, ui.InputPointerUp:
+			if !press.active || ev.Button != 0 {
+				return false
+			}
+			dx, dy := ev.X-press.x, ev.Y-press.y
+			if ev.Canceled || dx*dx+dy*dy > 16 {
+				press.active = false
+			}
+			if ev.Kind == ui.InputPointerUp && press.active {
+				press.active = false
+				open()
+			}
+			return true
+		}
+		return false
+	}
 }
 
 // linkedPreviewText keeps the entire paragraph selectable and wrapping

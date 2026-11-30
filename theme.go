@@ -168,3 +168,9 @@ func rise(since, d time.Duration) float32 {
 	x := 1 - float64(since)/float64(d)
 	return float32(1 - math.Pow(x, 4))
 }
+
+// The actions of the group menu.
+var (
+	iconRename       = svg(`<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>`)
+	iconFolderRemove = svg(`<path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M9 13h6"/>`)
+)

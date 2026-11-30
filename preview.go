@@ -52,6 +52,7 @@ type clipPreview struct {
 	editTypedAt time.Time // when it last changed
 	editBlocked string    // a draft that only a merge with another clip could save
 	editFailed  bool      // saving the draft failed
+	openFailed  string    // the name of the file that last failed to open
 }
 
 // editSaveDelay is how long typing pauses before the draft saves itself.
@@ -686,15 +687,22 @@ func (a *app) previewContent(c *ui.Context, clip *Clip, p *clipPreview, hue ui.C
 			}
 		})
 	case KindFiles:
+		// Cmd- or Ctrl-clicking a file opens it in the app the system
+		// opens it with; a plain click still selects its name and path.
+		openTip := locales.In(c.Locale()).OpenFile(cmdCap())
 		original := p.original
 		picture := original != nil && original.bitmap != nil
 		if picture {
 			// A picture file shows as a picture, with its path below.
 			ui.Box(c).Grow(1).Basis(0).Padding(14, 14, 0, 14).Children(func() {
 				image := ui.Image(c.Key("preview-image"), original.bitmap).Fill().Fit(ui.ScaleDown).Radius(8).
-					Cursor(ui.CursorZoomIn)
+					Cursor(ui.CursorZoomIn).Tooltip(openTip)
 				if image.Clicked() {
-					p.viewing = true
+					if image.ClickModifiers() == ui.Cmd {
+						a.openFile(p, clip.imageFile())
+					} else {
+						p.viewing = true
+					}
 				}
 				original.releasePixels(c, image)
 			})
@@ -711,10 +719,16 @@ func (a *app) previewContent(c *ui.Context, clip *Clip, p *clipPreview, hue ui.C
 				ui.Row(c.Key(n)).Gap(9).AlignItems(ui.Start).Children(func() {
 					ui.Icon(c, iconFile).FontSize(14).Shrink(0).TextColor(hue).Margin(2, 0, 0, 0)
 					ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(2).Selectable().Children(func() {
-						ui.Text(c, baseNames([]string{path})[0]).FontSize(12.5).FontWeight(550)
-						ui.Text(c, path).FontSize(11.5).TextColor(t.TextMuted)
+						open := p.cmdClick(func() { a.openFile(p, path) })
+						ui.Text(c, baseNames([]string{path})[0]).FontSize(12.5).FontWeight(550).
+							Cursor(ui.CursorPointer).Tooltip(openTip).HandleInput(open)
+						ui.Text(c, path).FontSize(11.5).TextColor(t.TextMuted).
+							Cursor(ui.CursorPointer).Tooltip(openTip).HandleInput(open)
 					})
 				})
+			}
+			if p.openFailed != "" {
+				ui.Text(c, locales.In(c.Locale()).OpenFileFailed(p.openFailed)).FontSize(11.5).TextColor(t.Danger)
 			}
 		})
 	case KindCode:

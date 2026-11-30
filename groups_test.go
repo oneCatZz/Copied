@@ -258,7 +258,7 @@ func TestGroupDialogsCreateRenameAssignAndDismiss(t *testing.T) {
 	if err := tt.Click("更多分组与操作"); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.ChooseMenuItem("重命名分组"); err != nil {
+	if err := tt.Click("重命名分组"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Key(ui.Cmd, ui.KeyA)
@@ -347,13 +347,14 @@ func TestGroupMenusAndEditorClearAcrossSessions(t *testing.T) {
 	if err := tt.Click("更多分组与操作"); err != nil {
 		t.Fatal(err)
 	}
-	if len(tt.Menu()) == 0 {
+	if !a.groupMenuOpen || !tt.HasText("重命名分组") {
 		t.Fatal("group menu did not open")
 	}
 	a.dismissGroupUI()
 	a.searchSession++
 	tt.Frame()
-	if len(tt.Menu()) != 0 {
+	tt.Advance(time.Second)
+	if a.groupMenuOpen || tt.HasText("重命名分组") {
 		t.Fatal("group menu survived a new panel session")
 	}
 	if err := tt.Click("新建分组"); err != nil {
