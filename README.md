@@ -94,7 +94,7 @@ curl -fsSL https://github.com/oneCatZz/Copied/releases/latest/download/install.s
 ```sh
 git clone https://github.com/oneCatZz/Copied.git
 cd Copied
-go run ./scripts/prepare-mygo.go   # 首次克隆后运行：为 MyGo 0.9.0 应用临时补丁
+go run ./scripts/prepare-mygo.go   # 首次克隆后运行：为 MyGo 0.9.2 应用临时补丁
 go tool mygo dev                   # 开发模式，改动后自动重新构建
 go tool mygo build                 # 打包到 build/
 go test ./...

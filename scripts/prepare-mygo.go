@@ -16,13 +16,13 @@ import (
 	"strings"
 )
 
-const version = "v0.9.0"
+const version = "v0.9.2"
 const sourceHash = "73db5be5d493c62a625f645dfb53a6a2e80337f68df89e5e5f63ff5a51ca3440"
 
 // Retain module@version naming: MyGo uses it to locate the published
 // SQLite native binary. Only scene/fold.go changes; native sources stay intact.
-const destination = ".mygo-deps/mygo@v0.9.0-fold-v1"
-const workspace = "go 1.27.3\n\nuse .\n\nreplace github.com/egoist/mygo v0.9.0 => ./.mygo-deps/mygo@v0.9.0-fold-v1\n"
+const destination = ".mygo-deps/mygo@v0.9.2-fold-v1"
+const workspace = "go 1.27.3\n\nuse .\n\nreplace github.com/egoist/mygo v0.9.2 => ./.mygo-deps/mygo@v0.9.2-fold-v1\n"
 
 //go:embed patches/fold-retention_test.go.txt
 var regression []byte
@@ -32,7 +32,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	fmt.Println("MyGo v0.9.0 prepared with the translation-cache retention fix.")
+	fmt.Println("MyGo v0.9.2 prepared with the translation-cache retention fix.")
 }
 
 func goJSON(args ...string) ([]byte, error) {
