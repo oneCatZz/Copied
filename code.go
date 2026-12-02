@@ -31,12 +31,12 @@ var codeRules = []struct {
 	{"JavaScript", regexp.MustCompile(`(?m)^\s*(export\s+(default\s+)?)?((async\s+)?function\s*\w*\s*\(|(const|let|var)\s+[\w$]+\s*=\s*\S|import\s+[^\n]+\s+from\s+["'])|=>\s*\{|\b(console\.\w+|document\.\w+)\s*\(`)},
 	{"C++", regexp.MustCompile(`(?m)^\s*(#include\s*[<"]|template\s*<|using\s+namespace\s+)|\bstd::\w+`)},
 	{"C", regexp.MustCompile(`(?m)^\s*((int|void|char|float|double)\s+\**\w+\s*\([^\n;]*\)\s*\{|typedef\s+struct\b)`)},
-	{"SQL", regexp.MustCompile(`(?is)^\s*(select\s+.+\s+from\s+\S|insert\s+into\s+\S|update\s+\S+\s+set\s+|delete\s+from\s+\S|create\s+(table|index|view)\s+\S|alter\s+table\s+\S|with\s+\w+\s+as\s*\()`)},
+	{"SQL", regexp.MustCompile(`(?is)^\s*(?:(?:--[^\n]*|/\*.*?\*/)\s*;?\s*)*(select\s+.+\s+from\s+\S|insert\s+into\s+\S|update\s+\S+\s+set\s+|delete\s+from\s+\S|create\s+(or\s+replace\s+)?(unique\s+|temporary\s+)?(table|index|view|database|schema|procedure|function|trigger)\s+\S|alter\s+table\s+\S|drop\s+(table|view|index|database|schema|procedure|function|trigger)\s+\S|set\s+(names\s|(session\s+|global\s+)?@{0,2}\w+\s*=)[^\n;]*;|use\s+\S+\s*;|with\s+\w+\s+as\s*\()`)},
 	{"Shell", regexp.MustCompile(`(?m)^#![^\n]*(/|\b)(ba|z|fi|k)?sh\b|^\s*(if\s+\[.+\]\s*;\s*then|for\s+\w+\s+in\s+[^\n]+;\s*do|export\s+\w+=\S)`)},
 	{"XML", regexp.MustCompile(`(?i)^\s*<\?xml\b|^\s*<svg\b`)},
 	{"HTML", regexp.MustCompile(`(?is)^\s*<!doctype\s+html\b|<([a-z][\w:-]*)\b[^>]*>[^<]*</[a-z][\w:-]*\s*>|^\s*<(html|head|body|div|span|script|style|input|button)\b[^>]*>`)},
-	{"CSS", regexp.MustCompile(`(?s)^\s*[.#@]?[a-zA-Z][\w\s.#,:>+\[\]="'-]*\{\s*[a-zA-Z-]+\s*:\s*[^{};]+[;}]`)},
-	{"JSON", regexp.MustCompile(`^\s*\{\s*"[^"\n]+"\s*:`)},
+	{"CSS", regexp.MustCompile(`(?s)^\s*(?:/\*.*?\*/\s*)*(?:[.#@:*&]|\[[\w-]|[a-zA-Z])[\w\s.#,:>+~*()\[\]="'&-]*\{\s*(?:/\*.*?\*/\s*)*(?:[.#:&*]?[\w\s.#,:>+~*()\[\]="'&-]*\{\s*)?[a-zA-Z-]+\s*:\s*[^{};]+[;}]`)},
+	{"JSON", regexp.MustCompile(`(?s)^\s*(?:(?://[^\n]*|/\*.*?\*/)\s*)*(?:\[\s*)?\{\s*(?:(?://[^\n]*|/\*.*?\*/)\s*)*"[^"\n]+"\s*:`)},
 	{"", regexp.MustCompile(`(?m)^\s*(if|for|while|switch)\s*\([^\n]+\)\s*\{|^\s*[\w$.]+\s*\([^\n]*\)\s*;\s*$`)},
 }
 

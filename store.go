@@ -89,11 +89,11 @@ func openStoreAt(path string) (*Store, error) {
 		}
 	}
 	s := &Store{db}
-	if err := s.migrateCodeClips(ctx); err != nil {
+	if err := s.migrateGroups(ctx); err != nil {
 		db.Close()
 		return nil, err
 	}
-	if err := s.migrateGroups(ctx); err != nil {
+	if err := s.migrateCodeClips(ctx); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func (s *Store) migrateCodeClips(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if len(version.Values) > 0 && integer(version.Values[0][0]) >= 1 {
+	if len(version.Values) > 0 && integer(version.Values[0][0]) >= 3 {
 		return nil
 	}
 	var statements []sqlite.Statement
@@ -146,7 +146,7 @@ func (s *Store) migrateCodeClips(ctx context.Context) error {
 			}
 		}
 	}
-	statements = append(statements, sqlite.Statement{SQL: `PRAGMA user_version = 1`})
+	statements = append(statements, sqlite.Statement{SQL: `PRAGMA user_version = 3`})
 	_, err = s.db.Transaction(ctx, statements)
 	return err
 }
