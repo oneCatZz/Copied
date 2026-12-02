@@ -27,6 +27,8 @@ type Settings struct {
 	// Theme is the panel's appearance: empty follows the system;
 	// otherwise "light" or "dark".
 	Theme string `json:"theme,omitempty"`
+	// IgnoredApps names the source apps whose copies are not recorded.
+	IgnoredApps []string `json:"ignoredApps,omitempty"`
 }
 
 func settingsPath() (string, error) {

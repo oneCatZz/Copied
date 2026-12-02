@@ -142,5 +142,11 @@
   "openFileFailed": "无法打开 {name}",
   "clearHistoryTitle": "清空历史？",
   "clearHistoryHint": "分组中的内容会保留，其余记录将被删除，且无法撤销。",
-  "clear": "清空"
+  "clear": "清空",
+  "ignoredApps": "不记录的应用",
+  "ignoredAppsHint": "在这些应用中复制的内容不会被记录。也可以右键某条记录，选择「不记录」添加。",
+  "ignoreApp": "不记录「{name}」",
+  "unignoreApp": "恢复记录 {name}",
+  "addIgnoredApp": "添加应用",
+  "noAppsToIgnore": "暂无其他复制过内容的应用"
 }

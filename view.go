@@ -504,6 +504,9 @@ func rowTitle(clip *Clip, locale string) string {
 	case KindFiles:
 		return strings.Join(baseNames(clip.Files()), ", ")
 	}
+	if clip.title != "" {
+		return clip.title
+	}
 	s := clip.Text
 	if len(s) > 400 {
 		end := 400
@@ -512,7 +515,9 @@ func rowTitle(clip *Clip, locale string) string {
 		}
 		s = s[:end]
 	}
-	return strings.Join(strings.Fields(s), " ")
+	s, _ = maskSecrets(s)
+	clip.title = strings.Join(strings.Fields(s), " ")
+	return clip.title
 }
 
 const thumbCacheLimit = 24
@@ -742,6 +747,7 @@ func (a *app) settingsDialog(c *ui.Context) {
 			}
 			a.themeOptions(c)
 			a.languageOptions(c)
+			a.ignoredAppsOptions(c)
 
 			ui.Box(c).Height(1).Shrink(0).Background(t.Border.Alpha(0.7))
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
@@ -756,7 +762,7 @@ func (a *app) settingsDialog(c *ui.Context) {
 		if a.recording {
 			a.stopRecording("") // dismissed while it waited
 		}
-		a.recordError = ""
+		a.recordError, a.ignoreMenuOpen = "", false
 	}
 }
 

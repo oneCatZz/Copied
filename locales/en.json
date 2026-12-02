@@ -142,5 +142,11 @@
   "openFileFailed": "Could not open {name}.",
   "clearHistoryTitle": "Clear history?",
   "clearHistoryHint": "Items in groups are kept. Everything else is removed from history, and this cannot be undone.",
-  "clear": "Clear"
+  "clear": "Clear",
+  "ignoredApps": "Apps not recorded",
+  "ignoredAppsHint": "Nothing copied in these apps is recorded. You can also right-click an item and choose Don't record.",
+  "ignoreApp": "Don't record {name}",
+  "unignoreApp": "Record {name} again",
+  "addIgnoredApp": "Add app",
+  "noAppsToIgnore": "No other apps have copied anything yet"
 }

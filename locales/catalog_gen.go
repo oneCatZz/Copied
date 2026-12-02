@@ -1463,3 +1463,63 @@ func Clear() string { return In(i18n.Locale()).Clear() }
 func (msgs Messages) Clear() string {
 	return Catalog.Format(msgs.locale, "clear", nil)
 }
+
+// IgnoredApps says "Apps not recorded"
+// in the language the app shows.
+func IgnoredApps() string { return In(i18n.Locale()).IgnoredApps() }
+
+// IgnoredApps says "Apps not recorded"
+// in the language of msgs.
+func (msgs Messages) IgnoredApps() string {
+	return Catalog.Format(msgs.locale, "ignoredApps", nil)
+}
+
+// IgnoredAppsHint says "Nothing copied in these apps is recorded. You can also right-click an item and choose Don't record."
+// in the language the app shows.
+func IgnoredAppsHint() string { return In(i18n.Locale()).IgnoredAppsHint() }
+
+// IgnoredAppsHint says "Nothing copied in these apps is recorded. You can also right-click an item and choose Don't record."
+// in the language of msgs.
+func (msgs Messages) IgnoredAppsHint() string {
+	return Catalog.Format(msgs.locale, "ignoredAppsHint", nil)
+}
+
+// IgnoreApp says "Don't record {name}"
+// in the language the app shows.
+func IgnoreApp(name string) string { return In(i18n.Locale()).IgnoreApp(name) }
+
+// IgnoreApp says "Don't record {name}"
+// in the language of msgs.
+func (msgs Messages) IgnoreApp(name string) string {
+	return Catalog.Format(msgs.locale, "ignoreApp", map[string]any{"name": name})
+}
+
+// UnignoreApp says "Record {name} again"
+// in the language the app shows.
+func UnignoreApp(name string) string { return In(i18n.Locale()).UnignoreApp(name) }
+
+// UnignoreApp says "Record {name} again"
+// in the language of msgs.
+func (msgs Messages) UnignoreApp(name string) string {
+	return Catalog.Format(msgs.locale, "unignoreApp", map[string]any{"name": name})
+}
+
+// AddIgnoredApp says "Add app"
+// in the language the app shows.
+func AddIgnoredApp() string { return In(i18n.Locale()).AddIgnoredApp() }
+
+// AddIgnoredApp says "Add app"
+// in the language of msgs.
+func (msgs Messages) AddIgnoredApp() string {
+	return Catalog.Format(msgs.locale, "addIgnoredApp", nil)
+}
+
+// NoAppsToIgnore says "No other apps have copied anything yet"
+// in the language the app shows.
+func NoAppsToIgnore() string { return In(i18n.Locale()).NoAppsToIgnore() }
+
+// NoAppsToIgnore says "No other apps have copied anything yet"
+// in the language of msgs.
+func (msgs Messages) NoAppsToIgnore() string {
+	return Catalog.Format(msgs.locale, "noAppsToIgnore", nil)
+}

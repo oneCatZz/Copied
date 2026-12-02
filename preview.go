@@ -71,6 +71,7 @@ type previewBody struct {
 	truncated bool // the text was cut short for the preview
 	code      *codePreview
 	links     []previewLink
+	masked    *previewBody // the same with its secrets masked, when it has any
 }
 
 // reset forgets the preview, and any read on its way.
@@ -156,6 +157,17 @@ func preparePreview(kind Kind, text string) previewBody {
 	}
 	if kind == KindCode {
 		body.code = highlightCode(language, body.text, previewMaxLines)
+	}
+	// Links need no masked copy: opening one hovers the preview, which
+	// shows the text as it is.
+	if kind == KindText || kind == KindCode {
+		if text, ok := maskSecrets(body.text); ok {
+			masked := previewBody{text: text, lines: body.lines, truncated: body.truncated}
+			if kind == KindCode {
+				masked.code = highlightCode(language, text, previewMaxLines)
+			}
+			body.masked = &masked
+		}
 	}
 	return body
 }
@@ -377,7 +389,7 @@ func (a *app) flushEdit(merge bool) (merged bool) {
 	for _, clip := range a.clips {
 		if clip.ID == p.id {
 			clip.Kind, clip.Length = textKind(p.draft), utf8.RuneCountInString(p.draft)
-			clip.Text = p.draft
+			clip.Text, clip.title = p.draft, ""
 			if runes := []rune(p.draft); len(runes) > previewRunes {
 				clip.Text = string(runes[:previewRunes]) // as Store.List cuts it
 			}
@@ -739,11 +751,13 @@ func (a *app) previewContent(c *ui.Context, clip *Clip, p *clipPreview, hue ui.C
 		} else {
 			scroll = ui.ScrollBoth(c.Key(previewKey{clip.ID, false}))
 		}
+		// Secrets show masked until the pointer is over the preview.
+		shown, text := p.shown(text, scroll.Hovered())
 		scroll.Grow(1).Basis(0).Padding(12, 16).Children(func() {
 			var code ui.Element
-			if p.loaded && p.code != nil {
-				spans := p.code.styledSpans(t)
-				if len(p.links) > 0 {
+			if p.loaded && shown.code != nil {
+				spans := shown.code.styledSpans(t)
+				if len(shown.links) > 0 {
 					code = ui.RichText(c).TextColor(t.Text.Alpha(0.86))
 					p.linkedPreviewText(c, code, spans)
 				} else {
@@ -758,9 +772,11 @@ func (a *app) previewContent(c *ui.Context, clip *Clip, p *clipPreview, hue ui.C
 			}
 		})
 	default:
-		ui.Scroll(c.Key(previewKey{id: clip.ID})).Grow(1).Basis(0).Padding(14, 18).Children(func() {
+		scroll := ui.Scroll(c.Key(previewKey{id: clip.ID}))
+		shown, text := p.shown(text, scroll.Hovered())
+		scroll.Grow(1).Basis(0).Padding(14, 18).Children(func() {
 			var body ui.Element
-			if p.loaded && len(p.links) > 0 {
+			if p.loaded && len(shown.links) > 0 {
 				body = ui.RichText(c)
 				p.linkedPreviewText(c, body, []ui.Span{{Text: text}})
 			} else {

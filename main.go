@@ -88,6 +88,7 @@ type app struct {
 	typeMovePending bool
 	groupMenuOpen   bool
 	sourceMenuOpen  bool
+	ignoreMenuOpen  bool // the settings' menu of apps to stop recording
 	groupDialogOpen bool
 	groupMode       string
 	groupEditID     int64
@@ -312,6 +313,12 @@ func (a *app) watch() {
 		if known && skip {
 			continue
 		}
+		// What an ignored app copies is not even read.
+		source, sourcePath := clipboardSource()
+		if a.ignoresApp(source) {
+			lastHash = ""
+			continue
+		}
 		clip := readClipboard()
 		if clip == nil {
 			lastHash = ""
@@ -324,7 +331,6 @@ func (a *app) watch() {
 		if skip {
 			continue
 		}
-		source, sourcePath := clipboardSource()
 		clip.Source = source
 		if err := a.store.saveSourcePath(source, sourcePath); err != nil {
 			log.Print("recording source app: ", err)

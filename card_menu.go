@@ -53,6 +53,15 @@ func (a *app) cardMenu(c *ui.Context, card ui.Element, i int, clip *Clip) (actio
 		if menuActionRow(c, m.Item(), iconStack, stackLabel, menuShortcut("CmdOrCtrl+S"), stackInk).Clicked() {
 			action = func() { a.toggleStack(i) }
 		}
+		if clip.Source != "" && !batch {
+			source, name := clip.Source, clip.Source
+			if runes := []rune(name); len(runes) > 16 {
+				name = string(runes[:15]) + "…" // the menu is narrow
+			}
+			if menuActionRow(c, m.Item(), menuIgnore, tx.IgnoreApp(name), "", t.TextMuted).Clicked() {
+				action = func() { a.ignoreApp(source) }
+			}
+		}
 		trayDivider(c)
 		deleteLabel := tx.Delete()
 		if batch {

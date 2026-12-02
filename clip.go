@@ -58,6 +58,7 @@ type Clip struct {
 
 	GroupIDs []int64
 	code     *codePreview // bounded, lazily highlighted preview; never persisted
+	title    string       // the row's line of text, secrets masked; never persisted
 }
 
 // Files returns the paths of a clip of files.
