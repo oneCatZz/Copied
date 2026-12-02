@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"testing"
 
@@ -90,7 +91,7 @@ func TestStackShortcutConflictsPreserveCurrentBindings(t *testing.T) {
 		{"CmdOrCtrl+V", true, "stackShortcutReserved"},
 		{busy, true, "shortcutUnavailable"},
 	} {
-		if a.changeShortcut(tc.shortcut, tc.stack) || a.recordError != tc.errorKey || a.settings != before || !keys.IsRegistered(a.shortcut) || !keys.IsRegistered(defaultStackShortcut) {
+		if a.changeShortcut(tc.shortcut, tc.stack) || a.recordError != tc.errorKey || !reflect.DeepEqual(a.settings, before) || !keys.IsRegistered(a.shortcut) || !keys.IsRegistered(defaultStackShortcut) {
 			t.Fatalf("failed shortcut change corrupted configuration: %+v, %q", tc, a.recordError)
 		}
 	}
@@ -98,7 +99,7 @@ func TestStackShortcutConflictsPreserveCurrentBindings(t *testing.T) {
 	if a.changeShortcut(a.shortcut, true) || a.recordError != "shortcutConflict" {
 		t.Fatal("panel conflict was allowed with an empty stack")
 	}
-	if a.changeShortcut(busy, true) || a.settings != before {
+	if a.changeShortcut(busy, true) || !reflect.DeepEqual(a.settings, before) {
 		t.Fatal("occupied shortcut was saved with an empty stack")
 	}
 }
@@ -127,7 +128,7 @@ func TestShortcutSettingsPersistAndMigrate(t *testing.T) {
 	if err := legacy.saveAt(path); err != nil {
 		t.Fatal(err)
 	}
-	if got := readSettings(path); got != legacy {
+	if got := readSettings(path); !reflect.DeepEqual(got, legacy) {
 		t.Fatalf("saved shortcuts and language did not survive reload: %+v", got)
 	}
 }

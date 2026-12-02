@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 	"time"
 
@@ -37,7 +38,7 @@ func TestLanguagePreferencePreservesShortcut(t *testing.T) {
 			t.Fatal(err)
 		}
 		var after Settings
-		if err := json.Unmarshal(data, &after); err != nil || after != before {
+		if err := json.Unmarshal(data, &after); err != nil || !reflect.DeepEqual(after, before) {
 			t.Fatalf("settings did not round-trip: %s, %v", data, err)
 		}
 	}
