@@ -92,6 +92,7 @@ func (a *app) addIgnoredApp(c *ui.Context) {
 	})
 	m.Popup(func(panel ui.Element) {
 		popupSurface(c, panel).Width(trayMenuWidth).Padding(6).Margin(6, 0, 0, 0)
+		since := dropdownEntrance(c, panel)
 		var apps []string
 		for _, name := range a.sources {
 			if !slices.Contains(a.settings.IgnoredApps, name) {
@@ -103,9 +104,10 @@ func (a *app) addIgnoredApp(c *ui.Context) {
 			return
 		}
 		ui.Scroll(c.Key("ignore-options")).MaxHeight(240).Gap(2).Children(func() {
-			for _, name := range apps {
+			for i, name := range apps {
 				item := m.Item().Height(34).Shrink(0).PaddingX(10).Gap(9).AlignItems(ui.Center).Radius(6).
 					Cursor(ui.CursorPointer).Label(name).FocusRing(false)
+				dropdownItemEntrance(c, item, since, i)
 				if item.Hovered() || item.FocusVisible() || item.Highlighted() {
 					item.Background(t.SurfaceHover)
 				}
